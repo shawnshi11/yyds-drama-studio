@@ -1,0 +1,72 @@
+{
+  "name": "yyds-shortdrama-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "yyds短剧工厂 — 本地短剧生产流水线：剧本 → 角色 → 分镜 → 出片，四段流水线全在本地跑",
+  "main": "./out/main/index.js",
+  "author": "yydsrouter",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.test.json",
+    "icon": "electron scripts/icon.cjs",
+    "app": "electron-vite build && electron-builder --mac dir --arm64",
+    "dmg": "sh scripts/make-dmg.sh",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.0"
+  },
+  "build": {
+    "appId": "com.yyds.shortdrama",
+    "productName": "yyds短剧工厂",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.video",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": null,
+      "icon": "build/icon.icns"
+    },
+    "electronDist": "node_modules/electron/dist"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shawnshi11/yyds-drama-studio.git"
+  },
+  "homepage": "https://github.com/shawnshi11/yyds-drama-studio#readme",
+  "bugs": {
+    "url": "https://github.com/shawnshi11/yyds-drama-studio/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.22.0"
+}

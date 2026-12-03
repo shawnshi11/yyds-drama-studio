@@ -1,0 +1,100 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '附加到哪个 tag / Release（例如 v1.0.0）'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  mac-dmg:
+    # 打包要在 macOS 上做：electron-builder 的 mac 目标 + hdiutil。
+    # 用 macos-latest（arm64）；写死 macos-14 会被解析成不支持的 arm64 XL 配置。
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+
+      # 版本由 package.json 的 packageManager 决定，不要再写 version
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # 注意：这里**不能**跳过 Electron 二进制下载，打包要用 node_modules/electron/dist
+      - run: pnpm install --frozen-lockfile
+
+      # pnpm 默认不跑依赖的安装脚本，Electron 的二进制可能没下下来；
+      # electron-builder 的 electronDist 指向 node_modules/electron/dist，缺了就打不了。
+      - name: ensure electron binary
+        run: |
+          if [ ! -d node_modules/electron/dist ]; then
+            echo "electron dist 缺失，手动安装"
+            node node_modules/electron/install.js
+          fi
+          ls -d node_modules/electron/dist
+
+      - name: typecheck + unit tests
+        run: |
+          pnpm typecheck
+          pnpm test
+
+      # 有证书就导入并签名；没有就走 ad-hoc（脚本内部处理）
+      # secrets 不能出现在 if 里（GitHub 的限制），所以在 run 里判空
+      - name: import signing certificate (optional)
+        env:
+          MAC_CERT_P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: |
+          if [ -z "$MAC_CERT_P12_BASE64" ]; then
+            echo "没有配置证书，走 ad-hoc 签名"
+            exit 0
+          fi
+          echo "$MAC_CERT_P12_BASE64" | base64 -d > /tmp/mac.p12
+          KEYCHAIN=/tmp/build.keychain-db
+          security create-keychain -p ci $KEYCHAIN
+          security set-keychain-settings -lut 1800 $KEYCHAIN
+          security unlock-keychain -p ci $KEYCHAIN
+          security import /tmp/mac.p12 -k $KEYCHAIN -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -k ci $KEYCHAIN >/dev/null
+          security list-keychains -d user -s $KEYCHAIN login.keychain-db
+          IDENTITY=$(security find-identity -v -p codesigning $KEYCHAIN | grep -o 'Developer ID Application: [^"]*' | head -1)
+          echo "SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          echo "启用签名：$IDENTITY"
+
+      - name: build .app + dmg
+        env:
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+        run: pnpm dmg
+
+      - name: attach dmg to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -e
+          DMG=$(ls release/*.dmg | head -1)
+          echo "artifact: $DMG ($(du -h "$DMG" | cut -f1))"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$DMG" --clobber
+          else
+            gh release create "$TAG" "$DMG" --title "yyds短剧工厂 $TAG" --notes-file CHANGELOG.md
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yyds-shortdrama-dmg
+          path: release/*.dmg
+          retention-days: 14

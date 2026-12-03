@@ -1,0 +1,1165 @@
+/* 短剧工厂 — design tokens mirrored from magpie's app.css:
+   one quiet grey surface, white cards, hairline rules, a single indigo accent. */
+:root {
+  --bg: #f4f4f6;
+  --card: #ffffff;
+  --card-2: #f9f9fb;
+  --pill: #f1f1f4;
+  --pill-hover: #e9e9ee;
+  --seg-track: #e6e6eb;
+  --seg-thumb: var(--card);
+  --seg-edge: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --ctl-fg: #63636b;
+  --line: #e3e3e8;
+  --line-2: #ececf0;
+  --fg: #1c1c21;
+  --fg-2: #4b4b53;
+  --muted: #85858d;
+  --faint: #b9b9c2;
+  --accent: #4f46e5;
+  --accent-soft: #eeedfd;
+  --accent-fg: #ffffff;
+  --sel: #ecebfb;
+  --mark: var(--fg);
+  --green: #189a58;
+  --green-soft: #e4f6ec;
+  --red: #d64545;
+  --red-soft: #fbe9e9;
+  --amber: #b45309;
+  --amber-soft: #fbf0df;
+  --switch-off: #e6e6eb;
+  --switch-knob: #ffffff;
+  --switch-on: var(--accent);
+  --switch-on-knob: #ffffff;
+  --pop-bg: rgba(255, 255, 255, 0.94);
+  --shadow: 0 16px 44px rgba(20, 22, 30, 0.16), 0 2px 8px rgba(20, 22, 30, 0.06),
+    0 0 0 0.5px rgba(20, 22, 30, 0.1);
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Segoe UI', system-ui, sans-serif;
+  --code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1e;
+    --card: #232327;
+    --card-2: #1f1f23;
+    --pill: #2d2d33;
+    --pill-hover: #36363d;
+    --seg-track: rgba(255, 255, 255, 0.035);
+    --seg-thumb: rgba(255, 255, 255, 0.15);
+    --seg-edge: inset 0 0.5px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.3);
+    --line: #333339;
+    --line-2: #2c2c32;
+    --fg: #ededf1;
+    --fg-2: #b9b9c1;
+    --muted: #9c9ca6;
+    --faint: #90909a;
+    --ctl-fg: #a1a1aa;
+    --accent: #a5b4fc;
+    --accent-soft: #2b2c47;
+    --accent-fg: #14142a;
+    --sel: #33345a;
+    --green: #6fd99b;
+    --green-soft: #1e3a2b;
+    --red: #f28b82;
+    --red-soft: #45272a;
+    --amber: #f2b544;
+    --amber-soft: #3f3220;
+    --switch-off: rgba(255, 255, 255, 0.16);
+    --switch-knob: #ffffff;
+    --switch-on: var(--accent);
+    --switch-on-knob: #14142a;
+    --pop-bg: rgba(38, 38, 43, 0.96);
+    --shadow: 0 16px 44px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3),
+      0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font:
+    normal 400 13px/1.4 var(--font);
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: default;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  outline: none;
+  padding: 0 8px;
+  height: 28px;
+  transition: border-color 0.12s var(--ease), box-shadow 0.12s var(--ease);
+  user-select: text;
+}
+
+textarea {
+  height: auto;
+  padding: 9px 11px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+::selection {
+  background: var(--sel);
+}
+
+/* ------------------------------------------------------------------ shell */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+header.bar {
+  flex: none;
+  height: 52px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 84px;
+  -webkit-app-region: drag;
+  background: var(--bg);
+  border-bottom: 0.5px solid transparent;
+}
+
+header.bar > * {
+  -webkit-app-region: no-drag;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  min-width: 0;
+  -webkit-app-region: drag;
+}
+
+.brand .mark {
+  width: 19px;
+  height: 19px;
+  color: var(--fg);
+  flex: none;
+}
+
+.brand .crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-weight: 400;
+  min-width: 0;
+}
+
+.brand .crumb .sep {
+  color: var(--faint);
+}
+
+.brand .crumb span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--ctl-fg);
+  position: relative;
+  transition: background 0.12s var(--ease), color 0.12s var(--ease);
+}
+
+.icon-btn:hover {
+  background: var(--pill);
+  color: var(--fg);
+}
+
+.icon-btn .badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9.5px;
+  line-height: 14px;
+  text-align: center;
+  font-weight: 600;
+}
+
+main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+main::-webkit-scrollbar {
+  width: 11px;
+}
+
+main::-webkit-scrollbar-thumb {
+  background: var(--faint);
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background-clip: padding-box;
+}
+
+.wrap {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 6px 24px 48px;
+}
+
+/* ------------------------------------------------------------------- nav */
+
+.seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 1px;
+  border-radius: 9px;
+  background: var(--seg-track);
+}
+
+.seg button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--ctl-fg);
+  white-space: nowrap;
+  transition: color 0.16s var(--ease), background 0.16s var(--ease);
+}
+
+.seg button:hover {
+  color: var(--fg);
+}
+
+.seg button.on {
+  background: var(--seg-thumb);
+  color: var(--fg);
+  font-weight: 500;
+  box-shadow: var(--seg-edge);
+}
+
+.seg button .nav-ic {
+  width: 15px;
+  height: 15px;
+  opacity: 0.9;
+}
+
+.seg.sm {
+  padding: 2px;
+}
+
+.seg.sm button {
+  height: 22px;
+  padding: 0 9px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px;
+  margin: 2px 0 10px;
+}
+
+.tabs button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--ctl-fg);
+}
+
+.tabs button:hover {
+  background: var(--pill);
+  color: var(--fg);
+}
+
+.tabs button.on {
+  background: var(--card);
+  color: var(--fg);
+  font-weight: 500;
+  box-shadow: var(--seg-edge);
+}
+
+/* ------------------------------------------------------------------ text */
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 10px 0 14px;
+  line-height: 1.55;
+}
+
+.hint b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.hint .grow {
+  flex: 1;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.faint {
+  color: var(--faint);
+}
+
+.mono {
+  font-family: var(--code);
+  font-size: 11.5px;
+}
+
+/* ------------------------------------------------------------------ list */
+
+.list {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 52px;
+  padding: 10px 14px;
+  transition: background 0.12s var(--ease);
+}
+
+.row + .row {
+  border-top: 1px solid var(--line-2);
+}
+
+.row.clickable:hover {
+  background: var(--card-2);
+}
+
+.row.top {
+  align-items: flex-start;
+}
+
+.row .who {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.row .name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  min-width: 0;
+}
+
+.row .name .txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row .sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.row .sub.mono {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row .sub.wrap {
+  padding: 0;
+  margin: 2px 0 0;
+  max-width: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.row .right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.row .chev {
+  color: var(--faint);
+  flex: none;
+}
+
+.editor {
+  border-top: 1px solid var(--line-2);
+  background: var(--card-2);
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field > label {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.field .inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------------- disc */
+
+.disc {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--pill);
+  color: var(--fg-2);
+  overflow: hidden;
+}
+
+.disc svg {
+  width: 18px;
+  height: 18px;
+}
+
+.disc.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+}
+
+.disc.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+/* ------------------------------------------------------------------ chips */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--ctl-fg);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 一键接入：软件里唯一一块"推荐位"，克制但要比普通卡片显眼 */
+.hero {
+  margin: 10px 0 18px;
+  padding: 16px 18px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--accent-soft);
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--card) 78%);
+}
+.hero-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.hero-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.hero-title {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--fg);
+}
+.hero-link {
+  font-size: 12px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.hero-link:hover {
+  text-decoration: underline;
+}
+.hero-sub {
+  margin: 8px 0 12px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 860px;
+}
+.hero-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.hero-note {
+  margin-top: 10px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.hero-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-2);
+}
+
+/* 每镜的历史片段：一格一版，点一下切当前成片 */
+.takes-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 1px 6px;
+}
+.take {
+  position: relative;
+  flex: none;
+  width: 104px;
+  height: 60px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+}
+.take.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.take video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.take-ver,
+.take-badge {
+  position: absolute;
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 999px;
+}
+.take-ver {
+  top: 4px;
+  left: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+.take-badge {
+  bottom: 4px;
+  left: 4px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 600;
+}
+.take-play {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* 出场人物：一个角色的头像 + 名字，折叠行只读、展开区可点（.on = 已绑定） */
+.cast-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px 0 3px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--pill);
+  color: var(--ctl-fg);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+button.cast-pill {
+  cursor: pointer;
+  padding: 0 9px 0 3px;
+}
+.cast-pill img,
+.cast-pill .cast-initial {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
+  flex: none;
+}
+.cast-pill.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+button.cast-pill:hover {
+  border-color: var(--line);
+}
+
+.chip.accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chip.green {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.chip.red {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.chip.amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.chip.sq {
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-family: var(--code);
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--pill);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  flex: none;
+}
+
+.dot.amber {
+  background: var(--amber);
+}
+
+.dot.red {
+  background: var(--red);
+}
+
+.dot.idle {
+  background: var(--faint);
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg);
+  background: var(--pill);
+  white-space: nowrap;
+  transition: background 0.12s var(--ease), opacity 0.12s var(--ease), transform 0.12s var(--ease);
+}
+
+.btn:hover {
+  background: var(--pill-hover);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.btn.primary:hover {
+  filter: brightness(1.07);
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ctl-fg);
+}
+
+.btn.ghost:hover {
+  background: var(--pill);
+  color: var(--fg);
+}
+
+.btn.danger {
+  background: transparent;
+  color: var(--red);
+}
+
+.btn.danger:hover {
+  background: var(--red-soft);
+}
+
+.btn.sm {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+.btn[disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------------------- toggle */
+
+.toggle {
+  flex: none;
+  /* flex, not inline flow: the knob is a span and needs a real layout box */
+  display: flex;
+  align-items: center;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--switch-off);
+  padding: 2px;
+  transition: background 0.16s var(--ease);
+}
+
+.toggle .knob {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--switch-knob);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  transition: transform 0.16s var(--ease);
+}
+
+.toggle.on {
+  background: var(--switch-on);
+}
+
+.toggle.on .knob {
+  background: var(--switch-on-knob);
+  transform: translateX(16px);
+}
+
+/* ------------------------------------------------------------------ thumbs */
+
+.thumb {
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  object-fit: cover;
+  background: var(--pill);
+  display: block;
+}
+
+.thumb.sm {
+  width: 46px;
+  height: 46px;
+}
+
+.thumb.portrait {
+  width: 57px;
+  height: 100px;
+}
+
+.thumb.pick {
+  cursor: default;
+  transition: box-shadow 0.12s var(--ease), transform 0.12s var(--ease);
+}
+
+.thumb.pick:hover {
+  transform: translateY(-1px);
+}
+
+.thumb.selected {
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px var(--accent-soft);
+}
+
+.candidates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.candidate {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+}
+
+.dropzone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 12px;
+  transition: border-color 0.12s var(--ease), background 0.12s var(--ease);
+}
+
+.dropzone:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.asset-x {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pop-bg);
+  color: var(--fg-2);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.asset-x:hover {
+  color: var(--red);
+}
+
+.thumb.add-more {
+  width: 78px;
+  height: 138px;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+  border-style: dashed;
+}
+
+.candidate span {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------- progress */
+
+.spin {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  border-top-color: var(--accent);
+  animation: spin 0.75s linear infinite;
+  flex: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pill);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.75;
+  transition: width 0.3s var(--ease);
+}
+
+/* ---------------------------------------------------------------- player */
+
+.timeline {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+}
+
+.clip {
+  flex: none;
+  width: 88px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition: box-shadow 0.12s var(--ease), border-color 0.12s var(--ease);
+}
+
+.clip.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.clip .frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  background: var(--pill);
+}
+
+.clip .frame img,
+.clip .frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.clip .meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 7px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.player {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* the film strip is wide: without min-width:0 it squeezes the player column to 0 */
+.player > div {
+  min-width: 0;
+}
+
+.player video {
+  width: 100%;
+  border-radius: 12px;
+  background: #000;
+  border: 1px solid var(--line);
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+}
+
+.empty {
+  padding: 34px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12.5px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 620px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--pop-bg);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  color: var(--fg);
+  z-index: 40;
+}
+
+.toast.bad {
+  color: var(--red);
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.kv > label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.numfield {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.numfield input {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+
+.script-area {
+  width: 100%;
+  min-height: 260px;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.hr {
+  height: 1px;
+  background: var(--line-2);
+  margin: 4px 0;
+}
+
+.flexline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
